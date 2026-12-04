@@ -117,7 +117,10 @@ ul.list{list-style:none;margin:0;padding:0}
 .f>span em{font-style:normal;color:var(--gold);margin-left:4px}
 #iAmt{font-family:var(--fig);font-size:26px;font-weight:600;text-align:right;color:var(--gold2)}
 textarea.inp{min-height:76px;padding:12px 14px;resize:vertical}
-input[type=date].inp{display:block}
+input[type=date].inp{display:flex;align-items:center;height:48px;line-height:48px;padding-top:0;padding-bottom:0;padding-right:44px;text-align:left;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23c9a961' stroke-width='1.8' stroke-linecap='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+input[type=date].inp::-webkit-date-and-time-value{text-align:left;margin:0;line-height:48px}
+input[type=date].inp::-webkit-calendar-picker-indicator{opacity:0;cursor:pointer}
 .err{color:#f0a49b;font-size:13px;min-height:1.2em;margin:10px 0 0}
 .sbtn{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:8px}
 .btn{min-height:52px;border-radius:14px;border:1px solid var(--line);background:transparent;color:#bdb7aa;font-weight:700;letter-spacing:.06em}
@@ -196,7 +199,7 @@ input[type=date].inp{display:block}
    <label class="f"><span>日付<em>必須</em></span><input class="inp" id="iDate" type="date"></label>
    <label class="f"><span>ジャンル<em>必須</em></span><select class="inp" id="iCat"></select></label>
    <label class="f full"><span>商品名</span><input class="inp" id="iItem" type="text" placeholder="例：新作フラペチーノ"></label>
-   <label class="f"><span>店名</span><input class="inp" id="iShop" type="text" placeholder="例：スターバックス"></label>
+   <label class="f"><span>店名</span><input class="inp" id="iShop" type="text" placeholder="例：スタバ"></label>
    <label class="f"><span>金額（円）<em>必須</em></span><input class="inp" id="iAmt" inputmode="numeric" placeholder="0"></label>
    <label class="f full"><span>無駄遣いかどうか<em>必須</em></span><select class="inp" id="iType"><option value="w">無駄遣い</option><option value="n">必要経費</option><option value="s">我慢した</option></select></label>
    <label class="f full"><span>メモ</span><textarea class="inp" id="iMemo" rows="2"></textarea></label>
