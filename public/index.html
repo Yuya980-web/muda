@@ -2,469 +2,373 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>無駄遣いノート</title>
 <meta name="theme-color" content="#0b0b0d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="無駄遣い">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-180.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="無駄遣い">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Shippori+Mincho:wght@600&family=Cormorant+Garamond:wght@500;600&display=swap">
 <style>
 /* VOICE: 静かで大人っぽい。黒地に金の細線、数字が主役
-   IDEA: 上質な財布とブラックカード。毎日の出費を一枚のカード明細のように眺める
-   PICTURE: タイトルは金縁のカード、記録画面は大きな明朝の金額と金のメーター
+   IDEA: 上質な財布の中の明細。今月いくら無駄にして、いくら守れたかを一目で
+   PICTURE: トップは中央に大きな2つの金額。グラフ画面は細い棒と金の目盛り、種別はドーナツ
    COLOUR and TYPE: 漆黒 #0b0b0d / 金 #c9a961 / 無駄=ワイン #c4554a / 我慢=翡翠 #5fae8b / 必要=藍鼠 #8aa3cc。見出し Shippori Mincho、数字 Cormorant Garamond、本文 Zen Kaku Gothic New
-   LAYOUT: タイトル → 本日の記録（帯+月内推移+ジャンル円グラフ+明細） / 1年の推移 */
-:root{color-scheme:dark;--bg:#0b0b0d;--panel:#141418;--panel2:#1a1a1f;--ink:#ece7dc;--sub:#8f8a7f;--line:#2a2823;--gold:#c9a961;--gold2:#e8d3a0;
+   LAYOUT: ヘッダー（タイトル＋右上に登録）→ 4つのタブ → 各ページ。登録はポップアップ */
+:root{color-scheme:dark;--bg:#0b0b0d;--panel:#141418;--panel2:#1b1b20;--ink:#ece7dc;--sub:#8f8a7f;--line:#2a2823;--gold:#c9a961;--gold2:#e8d3a0;
 --waste:#c4554a;--need:#8aa3cc;--skip:#5fae8b;--serif:"Shippori Mincho",serif;--fig:"Cormorant Garamond","Shippori Mincho",serif}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 [hidden]{display:none!important}
-.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
-.wrap{max-width:1180px;margin:0 auto}
-.num{font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-::selection{background:var(--gold);color:#0b0b0d}
-.fig{font-family:var(--fig);font-weight:600;letter-spacing:.01em}
-/* ===== title ===== */
-#home{min-height:100svh;display:grid;place-items:center;padding:40px max(6vw,20px);
- background:radial-gradient(120% 70% at 50% 0%,#1d1a14 0%,#0b0b0d 60%)}
-.home{width:100%;max-width:460px;display:grid;gap:32px}
-.brand{text-align:center}
-.brand .mark{display:inline-block;width:44px;height:1px;background:var(--gold);vertical-align:middle;margin:0 12px}
-.brand small{color:var(--gold);font-family:var(--fig);font-size:15px;letter-spacing:.3em}
-.home h1{font-family:var(--serif);font-weight:600;font-size:clamp(34px,8vw,46px);line-height:1.15;margin:10px 0 6px;letter-spacing:.06em}
-.home p{margin:0;color:var(--sub);font-size:14px;text-align:center}
-.card{position:relative;aspect-ratio:1.586;border-radius:18px;padding:22px 24px;overflow:hidden;
- background:linear-gradient(135deg,#24221c 0%,#121214 55%,#1c1a15 100%);
- border:1px solid #4a4130;box-shadow:0 30px 60px -20px #000,inset 0 1px 0 #ffffff14;display:flex;flex-direction:column;justify-content:space-between}
-.card::before{content:"";position:absolute;inset:-40% -10% auto auto;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#c9a96122,transparent 65%)}
-.card .chip{width:42px;height:32px;border-radius:6px;background:linear-gradient(135deg,#e8d3a0,#a88a4a);box-shadow:inset 0 0 0 1px #00000030}
-.card .row1{display:flex;justify-content:space-between;align-items:center}
-.card .row1 span{font-family:var(--fig);color:var(--gold);font-size:14px;letter-spacing:.2em}
-.card .main .lbl{color:var(--sub);font-size:12px}
-.card .main b{display:block;font-family:var(--fig);font-weight:600;font-size:clamp(36px,10vw,48px);line-height:1;color:var(--ink)}
-.card .row2{display:flex;justify-content:space-between;align-items:end;font-size:12px;color:var(--sub)}
-.card .row2 b{display:block;font-family:var(--fig);font-size:22px;font-weight:600;color:var(--skip);line-height:1.1}
-.hbtn{display:grid;gap:12px}
-.hbtn a{display:flex;align-items:center;justify-content:center;min-height:60px;border-radius:14px;font-size:17px;font-weight:700;text-decoration:none;letter-spacing:.08em;transition:background .2s,color .2s}
-.hbtn .p{background:linear-gradient(180deg,#d9bd7c,#b8964f);color:#16130c}
-.hbtn .p:hover{background:linear-gradient(180deg,#e6cc8f,#c4a25c)}
-.hbtn .q{border:1px solid #4a4130;color:var(--gold2)}
-.hbtn .q:hover{background:#c9a96112}
-/* ===== header ===== */
-.hero{background:radial-gradient(90% 80% at 15% 0%,#1c1a15 0%,#0b0b0d 70%);border-bottom:1px solid var(--line)}
-.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:28px}
-.back{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 16px 0 12px;border-radius:22px;border:1px solid var(--line);color:var(--sub);text-decoration:none;font-size:14px}
-.back:hover{color:var(--gold2);border-color:#4a4130}
-.month{display:flex;align-items:center;gap:4px}
-.month button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--gold);font-size:18px}
-.month button:hover{border-color:var(--gold)}
-.month b{font-family:var(--serif);font-weight:600;font-size:18px;min-width:8.5em;text-align:center;letter-spacing:.04em}
-.meter-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
-.lbl{font-size:13px;color:var(--sub);letter-spacing:.04em}
-.big{font-family:var(--fig);font-weight:600;font-size:clamp(64px,11vw,120px);line-height:.95;letter-spacing:-.01em;color:var(--ink);margin-top:6px}
-.big small{font-size:.42em;color:var(--gold);margin-right:.12em;vertical-align:.35em}
-.big.over{color:var(--waste)}
-.bar{position:relative;height:6px;border-radius:3px;background:#24231f;margin:22px 0 12px;overflow:visible}
-.bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#a88a4a,#e8d3a0);border-radius:3px;transition:width .6s ease;box-shadow:0 0 14px #c9a96155}
-.bar i.warn{background:linear-gradient(90deg,#b8703a,#e8a46a)}
-.big.over~.bar i{background:var(--waste);box-shadow:0 0 14px #c4554a66}
-.barlbl{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 16px;font-size:14px;color:var(--sub)}
-.budget{display:inline-flex;align-items:center;gap:8px}
-.budget input{width:7.5em;height:38px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--gold2);padding:0 10px;text-align:right;font-size:16px}
-.budget input:focus{border-color:var(--gold);outline:none}
-.stats{display:grid;gap:0;border:1px solid var(--line);border-radius:16px;background:#ffffff05;overflow:hidden}
-.stat{padding:16px 20px;border-bottom:1px solid var(--line)}
-.stat:last-child{border-bottom:0}
-.stat .v{font-family:var(--fig);font-weight:600;font-size:clamp(28px,3.2vw,36px);line-height:1.15;color:var(--ink)}
-.stat.s .v{color:var(--skip)}.stat.n .v{color:var(--need)}.stat.w .v{color:var(--waste)}
-.note{font-size:12px;color:var(--sub);margin-top:2px}
-/* ===== entry ===== */
-form{margin-top:clamp(24px,3vw,36px);background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,2.4vw,28px);display:grid;gap:18px;box-shadow:0 20px 50px -30px #000}
-.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,.9fr);gap:14px}
-.f label{display:block;font-size:12px;color:var(--sub);margin-bottom:6px;letter-spacing:.06em}
-.f input{width:100%;height:50px;border:0;border-bottom:1px solid #3a372f;border-radius:0;background:transparent;padding:0 4px;font-size:16px;color:var(--ink);color-scheme:dark}
-.f input:focus{outline:none;border-bottom-color:var(--gold)}
-.f input::placeholder{color:#5a564d}
-#amt{font-family:var(--fig);font-size:32px;font-weight:600;text-align:right;color:var(--gold2)}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips button{height:38px;padding:0 14px;border-radius:19px;border:1px solid var(--line);background:transparent;color:#bdb7aa;font-size:14px;transition:border-color .15s,color .15s}
-.chips button:hover{border-color:#4a4130;color:var(--ink)}
-.chips button[aria-pressed=true]{border-color:var(--gold);color:#16130c;background:var(--gold)}
-.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.acts button{min-height:58px;border-radius:14px;font-weight:700;font-size:16px;line-height:1.25;padding:8px;letter-spacing:.06em;background:transparent;border:1px solid;transition:background .15s}
-.acts button span{display:block;font-size:11px;font-weight:400;opacity:.7;letter-spacing:0}
-.acts .w{color:#f0a49b;border-color:#6b2f29;background:#c4554a1a}.acts .w:hover{background:#c4554a33}
-.acts .n{color:#bccbe4;border-color:#36435a;background:#8aa3cc14}.acts .n:hover{background:#8aa3cc2a}
-.acts .s{color:#a6dcc2;border-color:#2d5444;background:#5fae8b14}.acts .s:hover{background:#5fae8b2a}
-.err{color:#f0a49b;font-size:14px;min-height:1em;margin:0}
-/* ===== sections ===== */
-h2{font-family:var(--serif);font-weight:600;font-size:22px;margin:0 0 4px;letter-spacing:.04em;display:flex;align-items:center;gap:12px}
-h2::before{content:"";width:18px;height:1px;background:var(--gold)}
-.desc{color:var(--sub);font-size:13px;margin:0 0 20px;padding-left:30px}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,32px)}
-.two>div,.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,2.4vw,28px)}
-.empty{color:var(--sub);border:1px dashed var(--line);border-radius:14px;padding:22px;font-size:14px;text-align:center}
+.num{font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+.wrap{max-width:960px;margin:0 auto}
+/* header */
+header{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,#121110 0%,#0b0b0dee 100%);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+ padding:calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 16px) 0 calc(env(safe-area-inset-left) + 16px)}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand small{display:block;font-family:var(--fig);color:var(--gold);font-size:12px;letter-spacing:.28em;line-height:1}
+.brand h1{margin:2px 0 0;font-family:var(--serif);font-weight:600;font-size:20px;letter-spacing:.06em;line-height:1.3}
+.add{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 18px 0 14px;border:0;border-radius:22px;background:linear-gradient(180deg,#dcc283,#b8964f);color:#16130c;font-weight:700;letter-spacing:.06em;box-shadow:0 6px 18px -8px #c9a961aa}
+.add:hover{background:linear-gradient(180deg,#e6cc8f,#c4a25c)}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:12px}
+.tab{min-height:46px;border:0;background:transparent;color:var(--sub);font-size:14px;font-weight:500;border-bottom:2px solid transparent;letter-spacing:.04em}
+.tab[aria-selected=true]{color:var(--gold2);border-bottom-color:var(--gold)}
+main{padding:24px calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 48px) calc(env(safe-area-inset-left) + 16px)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,28px);margin-bottom:18px}
+h2{font-family:var(--serif);font-weight:600;font-size:19px;margin:0 0 4px;letter-spacing:.04em;display:flex;align-items:center;gap:10px}
+h2::before{content:"";width:16px;height:1px;background:var(--gold)}
+.desc{color:var(--sub);font-size:13px;margin:0 0 14px}
+.msel{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.msel label{font-size:13px;color:var(--sub);white-space:nowrap}
+select.inp,.inp{width:100%;min-height:48px;border:1px solid #3a372f;border-radius:12px;background:var(--panel2);color:var(--ink);padding:0 14px;font-size:16px;-webkit-appearance:none;appearance:none;color-scheme:dark}
+select.inp{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23c9a961' stroke-width='1.6' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+.msel select{max-width:240px;color:var(--gold2);font-family:var(--serif);font-weight:600}
+.inp:focus{outline:none;border-color:var(--gold)}
+/* top */
+#p-top{min-height:calc(100svh - 220px);display:grid;place-content:center;gap:18px;text-align:center}
+.when{font-family:var(--fig);color:var(--gold);font-size:15px;letter-spacing:.24em}
+.sent{position:relative;width:min(560px,calc(100vw - 32px));padding:28px 22px 30px;border:1px solid var(--line);border-radius:22px;background:radial-gradient(120% 90% at 50% 0%,#1d1a14 0%,#141418 70%)}
+.sent p{margin:0;font-size:15px;color:#cfc9bc}
+.sent .amt{display:block;font-family:var(--fig);font-weight:600;font-size:clamp(56px,16vw,92px);line-height:1.05;margin:6px 0 4px}
+.sent .amt small{font-size:.42em;color:var(--gold);margin-right:.1em;vertical-align:.35em}
+.sent.w .amt{color:#e9877c}.sent.s .amt{color:#7fd0aa}
+.sent .k{font-weight:700;color:var(--ink)}
+.cnt{font-size:12px;color:var(--sub);margin-top:6px!important}
 /* bar chart */
-.chart{display:grid;gap:2px;height:240px;align-items:end;border-bottom:1px solid #3a372f;position:relative}
-.chart .gl{position:absolute;left:0;right:0;border-top:1px solid #ffffff0a;font-size:11px;color:#6b665c;pointer-events:none}
-.chart .gl span{position:absolute;right:0;top:-17px;font-family:var(--fig);font-size:13px}
-.col{display:flex;justify-content:center;align-items:end;gap:2px;height:100%;position:relative;border-radius:6px 6px 0 0;transition:background .15s}
-.col i{display:block;flex:0 1 14px;border-radius:2px 2px 0 0}
-.col .w{background:linear-gradient(180deg,#d8695d,#8e352d)}
-.col .s{background:linear-gradient(180deg,#78c6a2,#3b7a5d)}
-.col.cur{background:#c9a9610f;box-shadow:inset 0 1px 0 var(--gold)}
-.col:hover{background:#ffffff0a}
-.xl{display:grid;gap:2px;text-align:center;font-size:12px;color:var(--sub);margin-top:8px;font-family:var(--fig)}
-.xl div{font-size:14px}
-.xl b{display:block;color:var(--ink);font-size:13px;font-weight:600}
-.legend{display:flex;gap:18px;font-size:12px;color:var(--sub);margin-top:12px;flex-wrap:wrap}
-.legend span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--c)}
-.tip{min-height:1.6em;font-size:14px;margin-top:10px;color:var(--gold2)}
+.fig{position:relative;height:240px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+.tip{min-height:1.6em;font-size:14px;margin-top:8px;color:var(--gold2)}
+.tot{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:-2px 0 12px;flex-wrap:wrap}
+.tot b{font-family:var(--fig);font-weight:600;font-size:30px;line-height:1.1}
+.tot.w b{color:#e9877c}.tot.s b{color:#7fd0aa}
+.tot span{font-size:13px;color:var(--sub)}
 /* pie */
-.pie{display:grid;grid-template-columns:160px minmax(0,1fr);gap:24px;align-items:center}
-.donut{width:160px;height:160px;border-radius:50%;position:relative;box-shadow:0 0 0 1px #ffffff10}
-.donut::after{content:"";position:absolute;inset:14%;border-radius:50%;background:var(--panel);box-shadow:inset 0 0 0 1px #ffffff0d}
-.donut b{position:absolute;inset:0;display:grid;place-content:center;z-index:1;font-family:var(--fig);font-size:22px;font-weight:600;text-align:center;line-height:1.1}
-.donut b small{display:block;font-family:"Zen Kaku Gothic New",sans-serif;font-size:11px;color:var(--sub);font-weight:400;margin-top:2px}
-.lg{list-style:none;margin:0;padding:0;font-size:13px}
-.lg li{display:grid;grid-template-columns:8px minmax(0,1fr) auto 3em;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.pie{display:grid;grid-template-columns:180px minmax(0,1fr);gap:24px;align-items:center}
+.donut{width:180px;height:180px;border-radius:50%;position:relative;box-shadow:0 0 0 1px #ffffff10}
+.donut::after{content:"";position:absolute;inset:15%;border-radius:50%;background:var(--panel);box-shadow:inset 0 0 0 1px #ffffff0d}
+.donut b{position:absolute;inset:0;display:grid;place-content:center;z-index:1;font-family:var(--fig);font-size:26px;font-weight:600;text-align:center;line-height:1.1}
+.donut b small{display:block;font-family:"Zen Kaku Gothic New",sans-serif;font-size:11px;color:var(--sub);font-weight:400;margin-bottom:2px}
+.lg{list-style:none;margin:0;padding:0;font-size:14px}
+.lg li{display:grid;grid-template-columns:10px minmax(0,1fr) auto 3em;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
 .lg li:last-child{border-bottom:0}
-.lg i{width:8px;height:8px;border-radius:50%}
-.lg .num{text-align:right;font-family:var(--fig);font-size:16px;font-weight:600}
-.lg .p{color:var(--sub);text-align:right;font-family:var(--fig);font-size:14px}
+.lg i{width:10px;height:10px;border-radius:3px}
+.lg .num{text-align:right;font-family:var(--fig);font-size:17px;font-weight:600}
+.lg .p{color:var(--sub);text-align:right;font-family:var(--fig);font-size:15px}
+.empty{color:var(--sub);border:1px dashed var(--line);border-radius:14px;padding:22px;font-size:14px;text-align:center}
 /* list */
-.lhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:8px}
-.lhead .desc{margin:0}
-.tabs{display:flex;gap:6px;flex-wrap:wrap}
-.tabs button{height:38px;padding:0 14px;border-radius:19px;border:1px solid var(--line);background:transparent;font-size:13px;color:var(--sub)}
-.tabs button[aria-pressed=true]{border-color:var(--gold);color:var(--gold2);background:#c9a96112}
+.lsum{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--sub);margin-bottom:6px}
+.lsum b{font-family:var(--fig);font-size:20px;font-weight:600}
 ul.list{list-style:none;margin:0;padding:0}
-.it{display:grid;grid-template-columns:4.2em minmax(0,1fr) auto auto auto;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
-.it .d{color:var(--sub);font-family:var(--fig);font-size:16px}
-.it .m b{font-weight:500}.it .m span{color:var(--sub);font-size:13px;margin-left:10px;overflow-wrap:anywhere}
-.it .a{font-family:var(--fig);font-weight:600;font-size:22px;text-align:right}
-.it.t-w .a{color:#f0a49b}.it.t-s .a{color:var(--skip)}.it.t-s .a::before{content:"+"}
-.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.seg button{border:0;background:transparent;height:34px;width:42px;font-size:12px;color:#6b665c}
-.seg button[aria-pressed=true].w{background:#c4554a33;color:#f0a49b}
-.seg button[aria-pressed=true].n{background:#8aa3cc2a;color:#bccbe4}
-.seg button[aria-pressed=true].s{background:#5fae8b2a;color:#a6dcc2}
-.del{width:36px;height:36px;border-radius:50%;border:0;background:transparent;color:#6b665c;font-size:18px}
+.it{display:grid;grid-template-columns:3.4em minmax(0,1fr) auto 40px;gap:4px 12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.it:last-child{border-bottom:0}
+.it .d{font-family:var(--fig);font-size:17px;color:var(--sub);align-self:start;padding-top:1px}
+.it .m b{font-weight:700}
+.it .m .sub{display:block;font-size:13px;color:var(--sub);overflow-wrap:anywhere}
+.it .a{text-align:right}
+.it .a b{display:block;font-family:var(--fig);font-weight:600;font-size:22px;line-height:1.1}
+.badge{display:inline-block;font-size:11px;border-radius:999px;padding:1px 8px;margin-top:2px;border:1px solid}
+.t-w .a b{color:#f0a49b}.t-w .badge{color:#f0a49b;border-color:#6b2f29}
+.t-n .a b{color:#bccbe4}.t-n .badge{color:#bccbe4;border-color:#36435a}
+.t-s .a b{color:#a6dcc2}.t-s .badge{color:#a6dcc2;border-color:#2d5444}
+.del{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:#6b665c;font-size:20px}
 .del:hover{color:var(--waste);background:#ffffff08}
-.foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-top:28px;font-size:12px;color:var(--sub)}
-.ghost{height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;font-size:13px;color:#bdb7aa}
-.ghost:hover{border-color:#4a4130;color:var(--gold2)}
-/* year */
-.ysel{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.ysel select{height:44px;border-radius:22px;border:1px solid #4a4130;background:var(--panel);color:var(--gold2);padding:0 16px;font-size:15px}
-.ytot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#ffffff05}
-.ytot .stat{border-bottom:0;border-right:1px solid var(--line)}
-.ytot .stat:last-child{border-right:0}
-.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,calc(100% + 40px));visibility:hidden;background:#1d1c20;border:1px solid #4a4130;color:var(--ink);border-radius:14px;padding:10px 10px 10px 18px;display:flex;gap:12px;align-items:center;box-shadow:0 12px 30px #000a;transition:transform .25s;z-index:9;max-width:calc(100vw - 32px);font-size:14px}
+/* popup */
+.ov{position:fixed;inset:0;background:#000a;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.ov.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:50%;bottom:0;width:min(560px,100%);max-height:calc(100svh - env(safe-area-inset-top) - 24px);overflow-y:auto;overscroll-behavior:contain;transform:translate(-50%,105%);transition:transform .25s ease;z-index:41;
+ background:var(--panel);border:1px solid #3a352a;border-bottom:0;border-radius:22px 22px 0 0;padding:20px calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 20px) calc(env(safe-area-inset-left) + 20px);box-shadow:0 -20px 60px #000c;visibility:hidden}
+.sheet.on{transform:translate(-50%,0);visibility:visible}
+@media(min-width:700px){.sheet{bottom:auto;top:50%;border-radius:22px;border-bottom:1px solid #3a352a;transform:translate(-50%,-40%);opacity:0;pointer-events:none;transition:transform .25s,opacity .2s}.sheet.on{transform:translate(-50%,-50%);opacity:1;pointer-events:auto}}
+.shead{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.shead h3{margin:0;font-family:var(--serif);font-weight:600;font-size:20px;letter-spacing:.05em}
+.x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--sub);font-size:20px}
+.fg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.f{display:block}
+.f.full{grid-column:1/-1}
+.f>span{display:block;font-size:12px;color:var(--sub);margin-bottom:6px;letter-spacing:.05em}
+.f>span em{font-style:normal;color:var(--gold);margin-left:4px}
+#iAmt{font-family:var(--fig);font-size:26px;font-weight:600;text-align:right;color:var(--gold2)}
+textarea.inp{min-height:76px;padding:12px 14px;resize:vertical}
+input[type=date].inp{display:block}
+.err{color:#f0a49b;font-size:13px;min-height:1.2em;margin:10px 0 0}
+.sbtn{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:8px}
+.btn{min-height:52px;border-radius:14px;border:1px solid var(--line);background:transparent;color:#bdb7aa;font-weight:700;letter-spacing:.06em}
+.btn.pri{border:0;background:linear-gradient(180deg,#dcc283,#b8964f);color:#16130c}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translate(-50%,calc(100% + 40px));visibility:hidden;background:#1d1c20;border:1px solid #4a4130;color:var(--ink);border-radius:14px;padding:10px 10px 10px 18px;display:flex;gap:12px;align-items:center;box-shadow:0 12px 30px #000a;transition:transform .25s;z-index:60;max-width:calc(100vw - 32px);font-size:14px}
 .toast.on{transform:translate(-50%,0);visibility:visible}
 .toast button{height:34px;border:0;border-radius:8px;background:var(--gold);color:#16130c;font-weight:700;padding:0 12px}
-@media(max-width:860px){.meter-grid,.two{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stats .stat{border-bottom:0;border-right:1px solid var(--line)}.stats .stat:last-child{border-right:0}
-.ytot{grid-template-columns:repeat(2,minmax(0,1fr))}.ytot .stat:nth-child(2){border-right:0}.ytot .stat:nth-child(-n+2){border-bottom:1px solid var(--line)}}
-@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.row .memo{grid-column:1/-1;order:3}
-.stats{grid-template-columns:minmax(0,1fr)}.stats .stat{border-right:0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;padding:12px 16px}.stats .stat:last-child{border-bottom:0}
-.it{grid-template-columns:3.4em minmax(0,1fr) auto;grid-template-areas:"d m a" "d s x";row-gap:6px}.it .d{grid-area:d;align-self:start;padding-top:2px}.it .m{grid-area:m}.it .a{grid-area:a}.it .seg{grid-area:s;justify-self:end}.it .del{grid-area:x}
-.acts button span{display:none}.acts button{font-size:14px;letter-spacing:0;padding:8px 4px}
-.pie{grid-template-columns:minmax(0,1fr);justify-items:center}.lg{width:100%}
-.chart{height:200px}.desc{padding-left:0}.xl.many b{display:none}.xl.many div{font-size:13px}}
+@media(max-width:600px){.pie{grid-template-columns:minmax(0,1fr);justify-items:center}.lg{width:100%}.fig{height:210px}.brand h1{font-size:18px}
+ .it{grid-template-columns:3em minmax(0,1fr) auto 36px;gap:4px 8px}.del{width:36px;height:36px}}
+@media(max-width:380px){.fg{grid-template-columns:minmax(0,1fr)}.brand small{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-
-<!-- ===== タイトル ===== -->
-<main id="home">
- <div class="home">
-  <div class="brand"><small><span class="mark"></span>MUDA NOTE<span class="mark"></span></small><h1>無駄遣いノート</h1><p>買ったものを「無駄」「必要」「我慢」に仕分ける</p></div>
-  <div class="card" aria-label="今月のサマリー">
-   <div class="row1"><div class="chip"></div><span id="hm"></span></div>
-   <div class="main"><div class="lbl">今月の無駄遣い</div><b class="num" id="hw"></b></div>
-   <div class="row2"><div>我慢した累計<b class="num" id="hs"></b></div><div id="hb" style="text-align:right"></div></div>
+<header>
+ <div class="wrap">
+  <div class="hrow">
+   <div class="brand"><small>MUDA NOTE</small><h1>無駄遣いノート</h1></div>
+   <button class="add" id="btnAdd"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>登録</button>
   </div>
-  <div class="hbtn"><a class="p" href="#record">本日の記録</a><a class="q" href="#year">1年の推移</a></div>
+  <nav class="tabs" role="tablist">
+   <button class="tab" role="tab" data-p="top">トップ</button>
+   <button class="tab" role="tab" data-p="cum">累計グラフ</button>
+   <button class="tab" role="tab" data-p="kind">種別グラフ</button>
+   <button class="tab" role="tab" data-p="list">一覧</button>
+  </nav>
  </div>
+</header>
+
+<main class="wrap">
+ <!-- トップ -->
+ <section id="p-top">
+  <div class="when" id="topWhen"></div>
+  <div class="sent w"><p>今月<span class="k">無駄遣い</span>した金額は</p><span class="amt num" id="topW"></span><p>です</p><p class="cnt" id="topWc"></p></div>
+  <div class="sent s"><p>今月<span class="k">我慢</span>した金額は</p><span class="amt num" id="topS"></span><p>です</p><p class="cnt" id="topSc"></p></div>
+ </section>
+
+ <!-- 累計グラフ -->
+ <section id="p-cum" hidden>
+  <div class="msel"><label for="cumSel">表示する月</label><select class="inp" id="cumSel"></select></div>
+  <div class="panel">
+   <h2>無駄遣いした金額</h2><p class="desc">1日ごとの無駄遣いの金額</p>
+   <div class="tot w"><span>月の合計</span><b class="num" id="cumWt"></b></div>
+   <div class="fig" id="figW"></div><div class="tip" id="tipW">棒を押すと、その日の金額が出ます</div>
+  </div>
+  <div class="panel">
+   <h2>我慢した金額</h2><p class="desc">1日ごとの我慢した金額</p>
+   <div class="tot s"><span>月の合計</span><b class="num" id="cumSt"></b></div>
+   <div class="fig" id="figS"></div><div class="tip" id="tipS">棒を押すと、その日の金額が出ます</div>
+  </div>
+ </section>
+
+ <!-- 種別グラフ -->
+ <section id="p-kind" hidden>
+  <div class="msel"><label for="kindSel">表示する月</label><select class="inp" id="kindSel"></select></div>
+  <div class="panel"><h2>ジャンル別の無駄遣い</h2><p class="desc">その月の無駄遣いをジャンルごとに分けた割合</p><div id="pieW"></div></div>
+  <div class="panel"><h2>ジャンル別の我慢</h2><p class="desc">その月の我慢した金額をジャンルごとに分けた割合</p><div id="pieS"></div></div>
+ </section>
+
+ <!-- 一覧 -->
+ <section id="p-list" hidden>
+  <div class="msel"><label for="listSel">表示する月</label><select class="inp" id="listSel"></select></div>
+  <div class="panel">
+   <div class="lsum"><span id="lCount"></span><span>無駄遣い <b class="num" id="lW" style="color:#f0a49b"></b>　我慢 <b class="num" id="lS" style="color:#a6dcc2"></b></span></div>
+   <ul class="list" id="list"></ul>
+  </div>
+ </section>
 </main>
 
-<!-- ===== 本日の記録 ===== -->
-<div id="record" hidden>
-<section class="hero band">
- <div class="wrap">
-  <div class="top">
-   <a class="back" href="#">‹ タイトル</a>
-   <div class="month"><button id="prev" aria-label="前の月">‹</button><b id="ym"></b><button id="next" aria-label="次の月">›</button></div>
+<!-- 登録ポップアップ -->
+<div class="ov" id="ov"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sTitle">
+ <div class="shead"><h3 id="sTitle">登録</h3><button class="x" id="sClose" aria-label="閉じる">×</button></div>
+ <form id="form" autocomplete="off" novalidate>
+  <div class="fg">
+   <label class="f"><span>日付<em>必須</em></span><input class="inp" id="iDate" type="date"></label>
+   <label class="f"><span>ジャンル<em>必須</em></span><select class="inp" id="iCat"></select></label>
+   <label class="f full"><span>商品名</span><input class="inp" id="iItem" type="text" placeholder="例：新作フラペチーノ"></label>
+   <label class="f"><span>店名</span><input class="inp" id="iShop" type="text" placeholder="例：スターバックス"></label>
+   <label class="f"><span>金額（円）<em>必須</em></span><input class="inp" id="iAmt" inputmode="numeric" placeholder="0"></label>
+   <label class="f full"><span>無駄遣いかどうか<em>必須</em></span><select class="inp" id="iType"><option value="w">無駄遣い</option><option value="n">必要経費</option><option value="s">我慢した</option></select></label>
+   <label class="f full"><span>メモ</span><textarea class="inp" id="iMemo" rows="2"></textarea></label>
   </div>
-  <div class="meter-grid">
-   <div>
-    <div class="lbl">今月の無駄遣い</div>
-    <div class="big num" id="waste"></div>
-    <div class="bar" role="img" id="barwrap"><i id="bar"></i></div>
-    <div class="barlbl"><span id="remain"></span>
-     <label class="budget">無駄予算 ¥<input id="budget" inputmode="numeric" aria-label="今月の無駄予算"></label></div>
-   </div>
-   <div class="stats">
-    <div class="stat"><div class="lbl">1日あたりあと使える</div><div class="v num" id="perday"></div></div>
-    <div class="stat s"><div class="lbl">我慢して守ったお金</div><div class="v num" id="skip"></div><div class="note num" id="skipall"></div></div>
-    <div class="stat n"><div class="lbl">必要だった支出</div><div class="v num" id="need"></div></div>
-   </div>
-  </div>
-  <form id="form" autocomplete="off">
-   <div class="row">
-    <div class="f"><label for="amt">金額（円）</label><input id="amt" inputmode="numeric" placeholder="0"></div>
-    <div class="f memo"><label for="memo">メモ</label><input id="memo" placeholder="例：帰りにコンビニでスイーツ"></div>
-    <div class="f"><label for="date">日付</label><input id="date" type="date"></div>
-   </div>
-   <div class="chips" id="chips" role="group" aria-label="ジャンル"></div>
-   <div class="acts">
-    <button type="submit" class="w" data-t="w">無駄だった<span>買ったけど要らなかった</span></button>
-    <button type="button" class="n" data-t="n">必要だった<span>使ってよかった</span></button>
-    <button type="button" class="s" data-t="s">我慢した<span>買わずに済んだ</span></button>
-   </div>
-   <p class="err" id="err" aria-live="polite"></p>
-  </form>
- </div>
-</section>
-
-<section class="band">
- <div class="wrap panel">
-  <h2 id="dtitle">今月の推移</h2>
-  <p class="desc">1日ごとの無駄遣いと、我慢して守った金額</p>
-  <div class="chart" id="daily"></div>
-  <div class="xl" id="dxl"></div>
-  <div class="legend"><span style="--c:var(--waste)">無駄遣い</span><span style="--c:var(--skip)">我慢した</span></div>
-  <div class="tip" id="dtip">棒を押すとその日の金額が出ます</div>
- </div>
-</section>
-
-<section class="band" style="padding-top:0">
- <div class="wrap two">
-  <div><h2>無駄遣いのジャンル</h2><p class="desc">今月の無駄遣い合計に占める割合</p><div id="pieW"></div></div>
-  <div><h2>我慢したジャンル</h2><p class="desc">今月の我慢した合計に占める割合</p><div id="pieS"></div></div>
- </div>
-</section>
-
-<section class="band" style="padding-top:0">
- <div class="wrap panel">
-  <div class="lhead">
-   <div><h2>今月の明細</h2><p class="desc" style="margin:0">あとから「無駄／必要／我慢」を付け替えられます</p></div>
-   <div class="tabs" id="tabs"></div>
-  </div>
-  <ul class="list" id="list"></ul>
-  <div class="foot"><span>データはこの端末のブラウザに保存されます</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="copy">今月をCSVでコピー</button><button class="ghost" id="exp">バックアップを保存</button><label class="ghost" style="display:inline-flex;align-items:center;cursor:pointer">バックアップを読み込む<input id="imp" type="file" accept="application/json,.json" hidden></label></span></div>
- </div>
-</section>
+  <p class="err" id="err" aria-live="polite"></p>
+  <div class="sbtn"><button type="button" class="btn" id="sCancel">キャンセル</button><button type="submit" class="btn pri" id="sSave">登録する</button></div>
+ </form>
 </div>
-
-<!-- ===== 1年の推移 ===== -->
-<div id="year" hidden>
-<section class="hero band">
- <div class="wrap">
-  <div class="top">
-   <a class="back" href="#">‹ タイトル</a>
-   <div class="ysel">
-    <select id="span" aria-label="期間"><option value="12">1年の推移</option><option value="6">半年の推移</option></select>
-    <div class="month"><button id="yprev" aria-label="前の月まで">‹</button><b id="yend"></b><button id="ynext" aria-label="次の月まで">›</button></div>
-   </div>
-  </div>
-  <div class="ytot">
-   <div class="stat w"><div class="lbl">期間の無駄遣い</div><div class="v num" id="tw"></div></div>
-   <div class="stat s"><div class="lbl">期間の我慢した額</div><div class="v num" id="ts"></div></div>
-   <div class="stat"><div class="lbl">無駄遣いの月平均</div><div class="v num" id="ta"></div></div>
-   <div class="stat n"><div class="lbl">必要だった支出</div><div class="v num" id="tn"></div></div>
-  </div>
- </div>
-</section>
-<section class="band">
- <div class="wrap panel">
-  <h2 id="ytitle"></h2>
-  <p class="desc">月ごとの無駄遣いと、我慢して守った金額（横軸は月）</p>
-  <div class="chart" id="monthly" style="height:300px"></div>
-  <div class="xl" id="mxl"></div>
-  <div class="legend"><span style="--c:var(--waste)">無駄遣い</span><span style="--c:var(--skip)">我慢した</span></div>
-  <div class="tip" id="mtip">棒を押すとその月の金額が出ます</div>
- </div>
-</section>
-</div>
-
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">元に戻す</button></div>
 
 <script>
 {
 const CATS=['自販機','コンビニ','カフェ・スタバ','アイス・スイーツ','外食','居酒屋','交通費','お酒','パチスロ','ゲーム課金','ガチャガチャ','クレーンゲーム','電子書籍','動画','衣類','日用品','サブスク','アダルトサブスク','ATM手数料','その他'];
-const PAL=['#c9a961','#c4554a','#5fae8b','#7f9cc9','#a77bc4','#d48a5a','#e8d3a0','#5d5a53'];
-const TL={w:'無駄',n:'必要',s:'我慢'};
+// ジャンルごとに固定の色（どの月・どの円グラフでも同じ色）
+const COLS=['#c9a961','#c4554a','#5fae8b','#7f9cc9','#a77bc4','#d48a5a','#e8d3a0','#4fa3a8','#d46a8c','#9cb85a','#b56b3c','#6e7fd6','#c98fd1','#e0b04a','#7a9e8c','#a8a39a','#5d86b0','#b0476a','#8c7a5a','#5d5a53'];
+const colOf=c=>{const i=CATS.indexOf(c);return i>=0?COLS[i]:'#77736a'};
+const TL={w:'無駄遣い',n:'必要経費',s:'我慢した'};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const yen=n=>'¥'+Math.round(n).toLocaleString('ja-JP');
-const short=n=>n>=10000?(n/10000).toFixed(n>=100000?0:1)+'万':Math.round(n).toLocaleString('ja-JP');
 const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const ymOf=d=>d.slice(0,7);
 const shift=(ym,k)=>{let[y,m]=ym.split('-').map(Number);m+=k;while(m<1){m+=12;y--}while(m>12){m-=12;y++}return y+'-'+pad(m)};
 const ymLabel=ym=>{const[y,m]=ym.split('-').map(Number);return y+'年'+m+'月'};
-
-let S={budget:20000,months:{}};
-let view=ymOf(today()),yEnd=ymOf(today()),cat=CATS[0],filter='all',lastDel=null;
-const LK='muda-note-v1';
-try{const j=JSON.parse(localStorage.getItem(LK)||'null');if(j&&j.months)S=j}catch(e){}
-const cache=()=>{try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){toast('保存できませんでした（ブラウザの容量を確認）',false)}};
-
-const sum=(arr,t)=>arr.filter(e=>e.t===t).reduce((s,e)=>s+e.a,0);
-const allSkip=()=>Object.values(S.months).flat().reduce((a,e)=>a+(e.t==='s'?e.a:0),0);
-
-// 棒グラフ（無駄・我慢の2本ずつ）
-function bars(el,xl,labels,vals,curIdx,every){
- const n=vals.length,top=Math.max(1,...vals.flat());
- const step=[1,2,5,10,20,50,100,200,500].map(x=>x*100).find(x=>top/x<=4)||Math.ceil(top/4);
- let g='';for(let v=step;v<=top;v+=step)g+=`<div class="gl" style="bottom:${v/top*100}%"><span>${short(v)}</span></div>`;
- xl.classList.toggle('many',n>6);el.style.gridTemplateColumns=xl.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;
- el.innerHTML=g+vals.map((v,i)=>`<div class="col${i===curIdx?' cur':''}" data-i="${i}"><i class="w" style="height:${v[0]/top*100}%"></i><i class="s" style="height:${v[1]/top*100}%"></i></div>`).join('');
- xl.innerHTML=labels.map((l,i)=>`<div>${i%every===0||i===n-1?l.x:''}${l.b!=null?`<b class="num">${short(l.b)}</b>`:''}</div>`).join('');
-}
-function pie(el,entries,label){
- const total=entries.reduce((s,e)=>s+e[1],0);
- if(!total){el.innerHTML=`<div class="empty">今月の「${label}」の記録はまだありません。</div>`;return}
- let rows=entries.sort((a,b)=>b[1]-a[1]);
- if(rows.length>8){const rest=rows.slice(7).reduce((s,e)=>s+e[1],0);rows=rows.slice(0,7).concat([['ほか'+(rows.length-7)+'ジャンル',rest]])}
- let acc=0;const stops=rows.map((r,i)=>{const a=acc/total*360;acc+=r[1];return`${PAL[i]} ${a}deg ${acc/total*360}deg`}).join(',');
- el.innerHTML=`<div class="pie"><div class="donut" style="background:conic-gradient(${stops})" role="img" aria-label="${label}のジャンル別割合"><b class="num">${yen(total)}<small>合計</small></b></div><ul class="lg">${rows.map((r,i)=>`<li><i style="background:${PAL[i]}"></i><span>${esc(r[0])}</span><span class="num">${yen(r[1])}</span><span class="p">${Math.round(r[1]/total*100)}%</span></li>`).join('')}</ul></div>`;
-}
-
-function renderHome(){
- const E=S.months[ymOf(today())]||[];
- const w=sum(E,'w'),b=S.budget||0;
- $('hw').textContent=yen(w);$('hs').textContent=yen(allSkip());
- $('hm').textContent=ymOf(today()).replace('-',' / ');
- $('hb').textContent=b?(w>b?yen(w-b)+' 予算オーバー':'予算残り '+yen(b-w)):'';
-}
-let dayVals=[];
-function renderRecord(){
- const [y,m]=view.split('-').map(Number);
- $('ym').textContent=ymLabel(view);
- const E=S.months[view]||[];
- const w=sum(E,'w'),n=sum(E,'n'),s=sum(E,'s'),b=S.budget||0;
- $('waste').innerHTML='<small>¥</small>'+Math.round(w).toLocaleString('ja-JP');
- $('waste').classList.toggle('over',b>0&&w>b);
- const p=b>0?Math.min(100,w/b*100):0;
- $('bar').style.width=p+'%';$('bar').classList.toggle('warn',p>=80&&p<100);
- $('barwrap').setAttribute('aria-label','予算の'+Math.round(b?w/b*100:0)+'%を使用');
- $('remain').textContent=b<=0?'予算を設定するとメーターが動きます':w>b?yen(w-b)+' 予算オーバー':'残り '+yen(b-w)+'（'+Math.round(p)+'%使用）';
- if(document.activeElement!==$('budget'))$('budget').value=b?b.toLocaleString('ja-JP'):'';
- const cur=view===ymOf(today()),last=new Date(y,m,0).getDate();
- const left=cur?last-new Date().getDate()+1:0;
- $('perday').textContent=!b?'—':cur?yen(Math.max(0,b-w)/left):(view<ymOf(today())?(w>b?'超過で終了':'予算内で達成'):yen(b/last));
- $('skip').textContent=yen(s);
- $('skipall').textContent='これまでの累計 '+yen(allSkip());
- $('need').textContent=yen(n);
- // 月内の日別推移
- $('dtitle').textContent=m+'月の推移（1日〜'+last+'日）';
- dayVals=Array.from({length:last},(_,i)=>{const d=view+'-'+pad(i+1),a=E.filter(e=>e.d===d);return[sum(a,'w'),sum(a,'s')]});
- bars($('daily'),$('dxl'),dayVals.map((_,i)=>({x:i+1})),dayVals,cur?new Date().getDate()-1:-1,window.innerWidth<600?5:(last>15?2:1));
- $('dtip').textContent='棒を押すとその日の金額が出ます';
- // ジャンル円グラフ
- const by=t=>{const o={};E.filter(e=>e.t===t).forEach(e=>o[e.c]=(o[e.c]||0)+e.a);return Object.entries(o)};
- pie($('pieW'),by('w'),'無駄だった');pie($('pieS'),by('s'),'我慢した');
- // 明細
- $('tabs').innerHTML=[['all','すべて'],['w','無駄'],['n','必要'],['s','我慢']].map(([k,l])=>`<button data-f="${k}" aria-pressed="${filter===k}">${l} ${k==='all'?E.length:E.filter(e=>e.t===k).length}</button>`).join('');
- const L=E.filter(e=>filter==='all'||e.t===filter).sort((a,b)=>b.d.localeCompare(a.d)||b.id.localeCompare(a.id));
- $('list').innerHTML=L.length?L.map(e=>`<li class="it t-${esc(e.t)}" data-id="${esc(e.id)}"><span class="d num">${Number(e.d.slice(5,7))}/${Number(e.d.slice(8))}</span><span class="m"><b>${esc(e.c)}</b><span>${esc(e.m||'')}</span></span><span class="a num">${yen(e.a)}</span><span class="seg" role="group" aria-label="仕分け">${['w','n','s'].map(t=>`<button class="${t}" data-t="${t}" aria-pressed="${e.t===t}">${TL[t]}</button>`).join('')}</span><button class="del" aria-label="削除">×</button></li>`).join('')
-  :'<li class="empty">'+(E.length?'この分類の明細はありません。':'まだ記録がありません。金額を入れて「無駄だった」「必要だった」「我慢した」のどれかを押してください。')+'</li>';
-}
-let monVals=[],monKeys=[];
-function renderYear(){
- const k=Number($('span').value);
- monKeys=Array.from({length:k},(_,i)=>shift(yEnd,i-k+1));
- $('yend').textContent=ymLabel(yEnd)+'まで';
- $('ytitle').textContent=ymLabel(monKeys[0])+'〜'+ymLabel(yEnd);
- monVals=monKeys.map(x=>{const a=S.months[x]||[];return[sum(a,'w'),sum(a,'s'),sum(a,'n')]});
- const tw=monVals.reduce((s,v)=>s+v[0],0),used=monVals.filter(v=>v[0]||v[1]||v[2]).length;
- $('tw').textContent=yen(tw);$('ts').textContent=yen(monVals.reduce((s,v)=>s+v[1],0));
- $('ta').textContent=yen(used?tw/used:0);$('tn').textContent=yen(monVals.reduce((s,v)=>s+v[2],0));
- bars($('monthly'),$('mxl'),monKeys.map((x,i)=>({x:Number(x.slice(5))+(k>6?'':'月'),b:monVals[i][0]})),monVals.map(v=>[v[0],v[1]]),monKeys.indexOf(ymOf(today())),1);
- $('mtip').textContent='棒を押すとその月の金額が出ます';
-}
-
-// 画面切り替え（#record / #year / それ以外はタイトル）
-function route(){
- const h=location.hash.slice(1);
- $('home').hidden=h==='record'||h==='year';$('record').hidden=h!=='record';$('year').hidden=h!=='year';
- if(h==='record'){view=ymOf(today());$('date').value=today();renderRecord()}
- else if(h==='year')renderYear();
- else renderHome();
- window.scrollTo(0,0);
-}
-function render(){if(!$('record').hidden)renderRecord();else if(!$('year').hidden)renderYear();else renderHome()}
-window.addEventListener('hashchange',route);
-
-// 入力
-$('chips').innerHTML=CATS.map(c=>`<button type="button" data-c="${c}" aria-pressed="${c===cat}">${c}</button>`).join('');
-$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;[...$('chips').children].forEach(x=>x.setAttribute('aria-pressed',x===b))};
 const num=v=>Number(String(v).replace(/[^\d]/g,''));
-$('amt').oninput=e=>{const n=num(e.target.value);e.target.value=n?n.toLocaleString('ja-JP'):''};
-function add(t){
- const a=num($('amt').value),d=$('date').value||today();
- if(!a){$('err').textContent='金額を入れてください';$('amt').focus();return}
- $('err').textContent='';
- const ym=ymOf(d);(S.months[ym]=S.months[ym]||[]).push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),d,a,c:cat,m:$('memo').value.trim().slice(0,80),t});
- cache();view=ym;$('amt').value='';$('memo').value='';$('amt').focus();renderRecord();
- toast(yen(a)+' を「'+TL[t]+'」に記録しました',false);
-}
-$('form').onsubmit=e=>{e.preventDefault();add('w')};
-document.querySelectorAll('.acts button[type=button]').forEach(b=>b.onclick=()=>add(b.dataset.t));
-$('prev').onclick=()=>{view=shift(view,-1);renderRecord()};
-$('next').onclick=()=>{view=shift(view,1);renderRecord()};
-$('budget').oninput=e=>{const n=num(e.target.value);e.target.value=n?n.toLocaleString('ja-JP'):''};
-$('budget').onchange=e=>{S.budget=num(e.target.value);cache();renderRecord()};
-$('budget').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
-$('budget').onblur=()=>renderRecord();
-$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){filter=b.dataset.f;renderRecord()}};
-$('list').onclick=e=>{
- const li=e.target.closest('li[data-id]');if(!li)return;
- const E=S.months[view]||[],i=E.findIndex(x=>x.id===li.dataset.id);if(i<0)return;
- const sb=e.target.closest('.seg button');
- if(sb){if(E[i].t!==sb.dataset.t){E[i]={...E[i],t:sb.dataset.t};cache();renderRecord()}return}
- if(e.target.closest('.del')){lastDel={ym:view,e:E[i]};E.splice(i,1);cache();renderRecord();toast('削除しました',true)}
-};
-$('daily').onclick=e=>{const c=e.target.closest('.col');if(!c)return;const i=+c.dataset.i,v=dayVals[i];$('dtip').textContent=Number(view.slice(5))+'月'+(i+1)+'日　無駄 '+yen(v[0])+' ／ 我慢 '+yen(v[1])};
-$('monthly').onclick=e=>{const c=e.target.closest('.col');if(!c)return;const i=+c.dataset.i,v=monVals[i];$('mtip').textContent=ymLabel(monKeys[i])+'　無駄 '+yen(v[0])+' ／ 我慢 '+yen(v[1])+' ／ 必要 '+yen(v[2])};
-$('span').onchange=renderYear;
-$('yprev').onclick=()=>{yEnd=shift(yEnd,-1);renderYear()};
-$('ynext').onclick=()=>{yEnd=shift(yEnd,1);renderYear()};
-let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(render,150)});
 
+// データ（前の版と同じ保存場所なので、これまでの記録はそのまま使える）
+const LK='muda-note-v1';
+let S={months:{}};
+try{const j=JSON.parse(localStorage.getItem(LK)||'null');if(j&&j.months&&typeof j.months==='object')S=j}catch(e){}
+const save=()=>{try{localStorage.setItem(LK,JSON.stringify(S));return true}catch(e){toast('保存できませんでした',false);return false}};
+const monthOf=ym=>(S.months[ym]||[]).filter(e=>e&&typeof e.a==='number');
+const sum=(arr,t)=>arr.filter(e=>e.t===t).reduce((s,e)=>s+e.a,0);
+
+// 月のプルダウン：今月とそれ以前（記録のある最初の月まで。最低でも過去12か月）
+function monthOptions(){
+ const cur=ymOf(today());let first=shift(cur,-11);
+ Object.keys(S.months).forEach(k=>{if(/^\d{4}-\d{2}$/.test(k)&&k<first&&(S.months[k]||[]).length)first=k});
+ const out=[];for(let k=cur;k>=first;k=shift(k,-1))out.push(k);return out;
+}
+function fillSel(sel,keep){
+ const v=keep||sel.value||ymOf(today());const ms=monthOptions();
+ sel.innerHTML=ms.map(k=>`<option value="${k}">${ymLabel(k)}${k===ymOf(today())?'（今月）':''}</option>`).join('');
+ sel.value=ms.includes(v)?v:ms[0];
+}
+
+// ---------- トップ ----------
+function renderTop(){
+ const E=monthOf(ymOf(today()));
+ $('topWhen').textContent=ymLabel(ymOf(today())).replace('年',' 年 ').replace('月',' 月');
+ const w=E.filter(e=>e.t==='w'),s=E.filter(e=>e.t==='s');
+ $('topW').innerHTML='<small>¥</small>'+Math.round(sum(E,'w')).toLocaleString('ja-JP');
+ $('topS').innerHTML='<small>¥</small>'+Math.round(sum(E,'s')).toLocaleString('ja-JP');
+ $('topWc').textContent=w.length?w.length+'件の無駄遣い':'まだ記録はありません';
+ $('topSc').textContent=s.length?s.length+'回の我慢':'まだ記録はありません';
+}
+
+// ---------- 累計グラフ（縦棒） ----------
+const dayVals={w:[],s:[]};
+function niceStep(max){const raw=max/4,p=10**Math.floor(Math.log10(raw||1)),n=raw/p;return(n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p}
+function drawBars(host,vals,col,ym,which){
+ const W=host.clientWidth,H=host.clientHeight;if(!W)return;
+ const n=vals.length,pl=W<420?40:52,pr=8,pt=14,pb=28,cw=W-pl-pr,ch=H-pt-pb;
+ const mx=Math.max(...vals),step=niceStep(mx||1000),top=Math.max(step,Math.ceil((mx||1)/step)*step);
+ const fmt=v=>v>=10000?(v/10000)+'万':v.toLocaleString('ja-JP');
+ let g='';
+ for(let v=0;v<=top+1e-6;v+=step){const y=pt+ch-v/top*ch;g+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="${v?'#ffffff12':'#3a372f'}"/><text x="${pl-8}" y="${y+4}" text-anchor="end" fill="#8f8a7f" font-size="11">${fmt(v)}</text>`}
+ const bw=cw/n,b=Math.max(2,Math.min(16,bw*.62));
+ const cur=ym===ymOf(today())?new Date().getDate():0;
+ vals.forEach((v,i)=>{const x=pl+bw*i+bw/2,h=v/top*ch;
+  if(i+1===cur)g+=`<rect x="${pl+bw*i}" y="${pt}" width="${bw}" height="${ch}" fill="#c9a96110"/>`;
+  g+=`<rect x="${x-b/2}" y="${pt+ch-h}" width="${b}" height="${Math.max(h,v?2:0)}" rx="2" fill="url(#gr-${which})"/>`;
+  g+=`<rect class="hit" data-i="${i}" x="${pl+bw*i}" y="${pt}" width="${bw}" height="${ch+pb}" fill="transparent"/>`;
+  const d=i+1;if(d===1||d%5===0)g+=`<text x="${x}" y="${H-8}" text-anchor="middle" fill="#bdb7aa" font-size="11">${d}日</text>`;
+ });
+ host.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="1日ごとの金額の棒グラフ"><defs><linearGradient id="gr-${which}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col[0]}"/><stop offset="1" stop-color="${col[1]}"/></linearGradient></defs>${g}</svg>`;
+}
+function renderCum(){
+ fillSel($('cumSel'));const ym=$('cumSel').value,E=monthOf(ym);
+ const[y,m]=ym.split('-').map(Number),last=new Date(y,m,0).getDate();
+ for(const t of['w','s'])dayVals[t]=Array.from({length:last},(_,i)=>sum(E.filter(e=>e.d===ym+'-'+pad(i+1)),t));
+ $('cumWt').textContent=yen(sum(E,'w'));$('cumSt').textContent=yen(sum(E,'s'));
+ drawBars($('figW'),dayVals.w,['#d8695d','#8e352d'],ym,'w');
+ drawBars($('figS'),dayVals.s,['#78c6a2','#3b7a5d'],ym,'s');
+ $('tipW').textContent=$('tipS').textContent='棒を押すと、その日の金額が出ます';
+}
+for(const[t,f,tip,l]of[['w','figW','tipW','無駄遣い'],['s','figS','tipS','我慢']])
+ $(f).addEventListener('click',e=>{const r=e.target.closest('.hit');if(!r)return;const i=+r.dataset.i,ym=$('cumSel').value;$(tip).textContent=Number(ym.slice(5))+'月'+(i+1)+'日の'+l+'　'+yen(dayVals[t][i])});
+
+// ---------- 種別グラフ（円） ----------
+function pie(el,E,t,label){
+ const o={};E.filter(e=>e.t===t).forEach(e=>{const c=e.c||'その他';o[c]=(o[c]||0)+e.a});
+ const rows=Object.entries(o).sort((a,b)=>b[1]-a[1]),total=rows.reduce((s,r)=>s+r[1],0);
+ if(!total){el.innerHTML=`<div class="empty">この月の「${label}」の記録はありません。</div>`;return}
+ let acc=0;const stops=rows.map(r=>{const a=acc/total*360;acc+=r[1];return`${colOf(r[0])} ${a}deg ${acc/total*360}deg`}).join(',');
+ el.innerHTML=`<div class="pie"><div class="donut" style="background:conic-gradient(${stops})" role="img" aria-label="${label}のジャンル別割合"><b class="num"><small>${label}の合計</small>${yen(total)}</b></div><ul class="lg">${rows.map(r=>`<li><i style="background:${colOf(r[0])}"></i><span>${esc(r[0])}</span><span class="num">${yen(r[1])}</span><span class="p">${Math.round(r[1]/total*100)}%</span></li>`).join('')}</ul></div>`;
+}
+function renderKind(){fillSel($('kindSel'));const E=monthOf($('kindSel').value);pie($('pieW'),E,'w','無駄遣い');pie($('pieS'),E,'s','我慢')}
+
+// ---------- 一覧 ----------
+function renderList(){
+ fillSel($('listSel'));const ym=$('listSel').value,E=monthOf(ym).slice().sort((a,b)=>b.d.localeCompare(a.d)||String(b.id).localeCompare(String(a.id)));
+ $('lCount').textContent=E.length+'件';$('lW').textContent=yen(sum(E,'w'));$('lS').textContent=yen(sum(E,'s'));
+ $('list').innerHTML=E.length?E.map(e=>{const t=TL[e.t]?e.t:'w';const sub=[e.s,e.c].filter(Boolean).join('・');const memo=e.m?'　'+e.m:'';
+  return`<li class="it t-${t}" data-id="${esc(e.id)}"><span class="d num">${Number(e.d.slice(5,7))}/${Number(e.d.slice(8))}</span><span class="m"><b>${esc(e.i||e.c||'')}</b><span class="sub">${esc(sub+memo)}</span></span><span class="a"><b class="num">${yen(e.a)}</b><span class="badge">${TL[t]}</span></span><button class="del" aria-label="削除">×</button></li>`}).join('')
+  :'<li class="empty">この月の記録はまだありません。右上の「登録」から追加できます。</li>';
+}
+let lastDel=null;
+$('list').addEventListener('click',e=>{
+ const li=e.target.closest('li[data-id]');if(!li)return;
+ const ym=$('listSel').value,arr=S.months[ym]||[],i=arr.findIndex(x=>String(x.id)===li.dataset.id);if(i<0)return;
+ if(e.target.closest('.del')){lastDel={ym,e:arr[i]};arr.splice(i,1);save();renderList();toast('削除しました',true);return}
+ openSheet(arr[i],ym);
+});
+
+// ---------- ページ切り替え ----------
+const PAGES=['top','cum','kind','list'];
+let page='top';
+function show(p){
+ page=PAGES.includes(p)?p:'top';
+ PAGES.forEach(k=>$('p-'+k).hidden=k!==page);
+ document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===page));
+ render();window.scrollTo(0,0);
+}
+function render(){({top:renderTop,cum:renderCum,kind:renderKind,list:renderList})[page]()}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)show(b.dataset.p)});
+let rt;new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>{if(page==='cum')renderCum()},120)}).observe(document.body);
+
+// ---------- 登録ポップアップ ----------
+$('iCat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
+let editing=null;
+function openSheet(entry,ym){
+ editing=entry?{id:entry.id,ym}:null;
+ $('sTitle').textContent=entry?'記録を編集':'登録';$('sSave').textContent=entry?'変更を保存':'登録する';
+ $('iDate').value=entry?entry.d:today();
+ if(entry&&!CATS.includes(entry.c)){$('iCat').insertAdjacentHTML('beforeend',`<option data-old>${esc(entry.c)}</option>`)}
+ $('iCat').value=entry?entry.c:CATS[0];
+ $('iItem').value=entry?(entry.i||''):'';$('iShop').value=entry?(entry.s||''):'';
+ $('iAmt').value=entry?entry.a.toLocaleString('ja-JP'):'';
+ $('iType').value=entry&&TL[entry.t]?entry.t:'w';$('iMemo').value=entry?(entry.m||''):'';
+ $('err').textContent='';
+ $('ov').classList.add('on');$('sheet').classList.add('on');
+ setTimeout(()=>{if(!entry)$('iAmt').focus({preventScroll:true})},260);
+}
+function closeSheet(){$('ov').classList.remove('on');$('sheet').classList.remove('on');$('iCat').querySelectorAll('[data-old]').forEach(o=>o.remove());editing=null}
+$('btnAdd').onclick=()=>openSheet(null);
+$('sClose').onclick=$('sCancel').onclick=$('ov').onclick=closeSheet;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
+$('iAmt').addEventListener('input',e=>{const n=num(e.target.value);e.target.value=n?n.toLocaleString('ja-JP'):''});
+$('form').onsubmit=e=>{
+ e.preventDefault();
+ const d=$('iDate').value,a=num($('iAmt').value);
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){$('err').textContent='日付を選んでください';return}
+ if(!a){$('err').textContent='金額を入れてください';$('iAmt').focus();return}
+ const rec={d,a,c:$('iCat').value,i:$('iItem').value.trim().slice(0,60),s:$('iShop').value.trim().slice(0,40),t:$('iType').value,m:$('iMemo').value.trim().slice(0,200)};
+ if(editing){const arr=S.months[editing.ym]||[],i=arr.findIndex(x=>String(x.id)===String(editing.id));if(i>=0){rec.id=arr[i].id;arr.splice(i,1)}}
+ if(!rec.id)rec.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ const ym=ymOf(d);(S.months[ym]=S.months[ym]||[]).push(rec);
+ const wasEdit=!!editing;
+ if(save()){closeSheet();if(page==='list'||page==='cum'||page==='kind')$(page+'Sel').value=ym;render();toast(wasEdit?'変更を保存しました':yen(a)+' を「'+TL[rec.t]+'」で登録しました',false)}
+};
+
+// ---------- トースト ----------
 let tt;
-function toast(msg,undo){$('tmsg').textContent=msg;$('undo').hidden=!undo;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),undo?6000:2200)}
-$('undo').onclick=()=>{if(!lastDel)return;(S.months[lastDel.ym]=S.months[lastDel.ym]||[]).push(lastDel.e);cache();lastDel=null;$('toast').classList.remove('on');render()};
-$('copy').onclick=async()=>{
- const E=(S.months[view]||[]).slice().sort((a,b)=>a.d.localeCompare(b.d));
- const csv='日付,ジャンル,メモ,金額,仕分け\n'+E.map(e=>[e.d,e.c,'"'+(e.m||'').replace(/"/g,'""')+'"',e.a,TL[e.t]].join(',')).join('\n');
- try{await navigator.clipboard.writeText(csv);toast('CSVをコピーしました',false)}catch(err){toast('コピーできませんでした',false)}
-};
-$('exp').onclick=()=>{
- const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='muda-backup-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-};
-$('imp').onchange=async e=>{
- const f=e.target.files[0];e.target.value='';if(!f)return;
- try{const j=JSON.parse(await f.text());if(!j||typeof j.months!=='object')throw 0;
-  for(const [k,v] of Object.entries(j.months)){if(!/^\d{4}-\d{2}$/.test(k)||!Array.isArray(v))continue;
-   const ok=v.filter(x=>x&&typeof x.a==='number'&&typeof x.d==='string'&&typeof x.id==='string'&&['w','n','s'].includes(x.t)).map(x=>({id:x.id,d:x.d,a:x.a,c:String(x.c||'その他'),m:String(x.m||''),t:x.t}));
-   const ids=new Set(ok.map(x=>x.id));S.months[k]=(S.months[k]||[]).filter(x=>!ids.has(x.id)).concat(ok)}
-  if(typeof j.budget==='number')S.budget=j.budget;
-  cache();render();toast('バックアップを読み込みました',false);
- }catch(err){toast('読み込めないファイルです',false)}
-};
-route();
+function toast(msg,undo){$('tmsg').textContent=msg;$('undo').hidden=!undo;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),undo?6000:2400)}
+$('undo').onclick=()=>{if(!lastDel)return;(S.months[lastDel.ym]=S.months[lastDel.ym]||[]).push(lastDel.e);save();lastDel=null;$('toast').classList.remove('on');render()};
+
+['cumSel','kindSel','listSel'].forEach(id=>$(id).addEventListener('change',render));
+// 日付が変わったまま開きっぱなしでも今月を正しく出す
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+show('top');
 }
 </script>
 </body>
